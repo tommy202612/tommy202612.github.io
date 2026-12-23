@@ -50,26 +50,31 @@
         /* 在 body.dark-mode 下，我们将背景替换为更深邃、低饱和度的渐变，以符合 "Mood Mode" 和 OLED 优化趋势 */
         
         /* 默认 -> 深空灰蓝 */
+        .dark-mode.bg-gradient-default,
         .dark-mode .bg-gradient-default {
             background: linear-gradient(135deg, #1a1c20 0%, #2d3436 100%);
         }
         
         /* 海洋 -> 深海幽蓝 (降低亮度，增加深邃感) */
+        .dark-mode.bg-gradient-ocean,
         .dark-mode .bg-gradient-ocean {
             background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 100%);
         }
         
         /* 日落 -> 暮色余晖 (转为暖调暗色，避免刺眼) */
+        .dark-mode.bg-gradient-sunset,
         .dark-mode .bg-gradient-sunset {
             background: linear-gradient(135deg, #451a03 0%, #7c2d12 100%);
         }
         
         /* 森林 -> 暗夜丛林 (深绿到墨黑) */
+        .dark-mode.bg-gradient-forest,
         .dark-mode .bg-gradient-forest {
             background: linear-gradient(135deg, #022c22 0%, #064e3b 100%);
         }
         
         /* 午夜 -> 纯黑极致 (OLED 友好) */
+        .dark-mode.bg-gradient-midnight,
         .dark-mode .bg-gradient-midnight {
             background: linear-gradient(135deg, #000000 0%, #111111 100%);
         }
@@ -93,14 +98,145 @@
             box-shadow: 0 4px 30px rgba(0, 0, 0, 0.3);
         }
 
+        /* 头部/页脚等容器只做轻微阴影变化，不再整体上浮 */
         .glass-card:hover {
-            transform: translateY(-5px);
-            box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.09);
         }
         
         .dark-mode .glass-card:hover {
-            box-shadow: 0 10px 25px rgba(0,0,0,0.5);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5);
             border-color: rgba(255, 255, 255, 0.15);
+        }
+
+        /* ============ 工具卡片：紧凑尺寸 + 悬停上浮发光 ============ */
+        .tool-card {
+            --mx: 50%;
+            --my: 50%;
+            position: relative;
+            overflow: hidden;
+            background: rgba(255, 255, 255, 0.68);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.45);
+            box-shadow: 0 2px 8px rgba(31, 41, 55, 0.07);
+            transform: translateY(0) scale(1);
+            transition: transform 0.28s cubic-bezier(0.2, 0.7, 0.3, 1),
+                        box-shadow 0.28s ease,
+                        border-color 0.28s ease,
+                        background 0.28s ease;
+            will-change: transform;
+        }
+
+        /* 跟随鼠标位置的柔光 */
+        .tool-card::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background: radial-gradient(190px circle at var(--mx) var(--my),
+                        rgba(99, 102, 241, 0.18), transparent 62%);
+            opacity: 0;
+            transition: opacity 0.3s ease;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        /* 悬停时一次性扫过的光泽 */
+        .tool-card::after {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: -60%;
+            width: 45%;
+            height: 100%;
+            background: linear-gradient(100deg, transparent, rgba(255, 255, 255, 0.6), transparent);
+            transform: skewX(-12deg);
+            opacity: 0;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .tool-card:hover {
+            transform: translateY(-8px);
+            background: rgba(255, 255, 255, 0.84);
+            border-color: rgba(99, 102, 241, 0.55);
+            box-shadow:
+                0 0 0 1px rgba(99, 102, 241, 0.28),
+                0 10px 22px -8px rgba(31, 41, 55, 0.28),
+                0 18px 38px -14px rgba(99, 102, 241, 0.45),
+                0 0 40px rgba(129, 140, 248, 0.5);
+        }
+
+        .tool-card:hover::before { opacity: 1; }
+        .tool-card:hover::after { animation: cardShine 0.8s ease forwards; }
+
+        @keyframes cardShine {
+            0%   { left: -60%; opacity: 0; }
+            25%  { opacity: 0.95; }
+            100% { left: 120%; opacity: 0; }
+        }
+
+        /* 点击回弹，手指/鼠标按下时轻微下压 */
+        .tool-card:active {
+            transform: translateY(-4px) scale(0.985);
+            transition-duration: 0.12s;
+        }
+
+        /* 卡片内部元素微动 */
+        .tool-card .card-icon {
+            transition: transform 0.3s cubic-bezier(0.2, 0.7, 0.3, 1), background 0.3s ease;
+        }
+        .tool-card:hover .card-icon {
+            transform: scale(1.12) rotate(-5deg);
+        }
+
+        .tool-card .card-title {
+            transition: color 0.25s ease;
+        }
+        .tool-card:hover .card-title {
+            color: #4f46e5;
+        }
+
+        .tool-card > * { position: relative; z-index: 1; }
+
+        /* 暗色模式 */
+        .dark-mode .tool-card {
+            background: rgba(30, 30, 34, 0.62);
+            border-color: rgba(255, 255, 255, 0.08);
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.35);
+        }
+        .dark-mode .tool-card::before {
+            background: radial-gradient(190px circle at var(--mx) var(--my),
+                        rgba(129, 140, 248, 0.24), transparent 62%);
+        }
+        .dark-mode .tool-card:hover {
+            background: rgba(38, 38, 44, 0.75);
+            border-color: rgba(129, 140, 248, 0.5);
+            box-shadow:
+                0 0 0 1px rgba(129, 140, 248, 0.25),
+                0 12px 26px -10px rgba(0, 0, 0, 0.75),
+                0 0 38px rgba(99, 102, 241, 0.38);
+        }
+        .dark-mode .tool-card:hover .card-title {
+            color: #a5b4fc;
+        }
+        /* 暗色下描述文字提亮，保证可读性 */
+        .dark-mode .tool-card p {
+            color: #9ca3af;
+        }
+
+        /* 触屏设备不做悬停位移，避免粘滞 */
+        @media (hover: none) {
+            .tool-card:hover {
+                transform: none;
+                box-shadow: 0 2px 8px rgba(31, 41, 55, 0.07);
+                border-color: rgba(255, 255, 255, 0.45);
+            }
+            .tool-card::after, .tool-card::before { display: none; }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .tool-card, .tool-card::after { transition: none !important; animation: none !important; }
+            .tool-card:hover { transform: none; }
         }
 
         /* 输入框暗色适配 */
@@ -208,7 +344,7 @@
         </div>
 
         <!-- 工具网格 -->
-        <div id="toolsGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+        <div id="toolsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 sm:gap-5">
             <!-- 动态生成内容 -->
         </div>
 
@@ -395,7 +531,7 @@
 
         function createToolCard(tool) {
             const div = document.createElement('div');
-            div.className = 'glass-card rounded-xl p-6 relative group';
+            div.className = 'tool-card glass-card rounded-xl p-4 relative group';
             
             // 图标映射
             let iconClass = 'fa-robot';
@@ -408,18 +544,18 @@
             }
 
             div.innerHTML = `
-                <div class="flex justify-between items-start mb-4">
-                    <div class="p-3 rounded-lg bg-white/50 ${colorClass} dark:bg-black/20">
-                        <i class="fa-solid ${iconClass} text-xl"></i>
+                <div class="flex justify-between items-start mb-3">
+                    <div class="card-icon p-2.5 rounded-lg bg-white/50 ${colorClass} dark:bg-black/20">
+                        <i class="fa-solid ${iconClass} text-lg"></i>
                     </div>
                     <div class="opacity-0 group-hover:opacity-100 transition-opacity flex gap-2">
                         <button onclick="editTool(${tool.id})" class="text-gray-400 hover:text-indigo-600 dark:hover:text-indigo-400"><i class="fa-solid fa-pen"></i></button>
                         <button onclick="deleteTool(${tool.id})" class="text-gray-400 hover:text-red-600 dark:hover:text-red-400"><i class="fa-solid fa-trash"></i></button>
                     </div>
                 </div>
-                <h3 class="text-lg font-bold mb-1 truncate dark:text-white">${tool.name}</h3>
-                <p class="text-sm text-gray-500 mb-4 line-clamp-2 h-10 dark:text-gray-400">${tool.desc || '暂无描述'}</p>
-                <a href="${tool.url}" target="_blank" class="block w-full text-center py-2 rounded-lg bg-indigo-50 text-indigo-600 font-medium hover:bg-indigo-600 hover:text-white transition-colors dark:bg-indigo-900/30 dark:text-indigo-300 dark:hover:bg-indigo-600 dark:hover:text-white">
+                <h3 class="card-title text-base font-bold mb-1 truncate dark:text-white">${tool.name}</h3>
+                <p class="text-sm text-gray-500 mb-3 line-clamp-2 h-9 leading-snug dark:text-gray-400">${tool.desc || '暂无描述'}</p>
+                <a href="${tool.url}" target="_blank" class="block w-full text-center py-1.5 rounded-lg text-sm bg-indigo-50 text-indigo-600 font-medium hover:bg-indigo-600 hover:text-white transition-colors dark:bg-indigo-900/30 dark:text-indigo-300 dark:hover:bg-indigo-600 dark:hover:text-white">
                     访问网站 <i class="fa-solid fa-arrow-up-right-from-square ml-1 text-xs"></i>
                 </a>
             `;
@@ -428,6 +564,18 @@
 
         // 事件监听
         function setupEventListeners() {
+            // 卡片内柔光跟随鼠标（事件委托，兼容动态渲染的卡片）
+            const grid = document.getElementById('toolsGrid');
+            if (grid && window.matchMedia('(hover: hover)').matches) {
+                grid.addEventListener('pointermove', (e) => {
+                    const card = e.target.closest('.tool-card');
+                    if (!card) return;
+                    const rect = card.getBoundingClientRect();
+                    card.style.setProperty('--mx', ((e.clientX - rect.left) / rect.width * 100).toFixed(1) + '%');
+                    card.style.setProperty('--my', ((e.clientY - rect.top) / rect.height * 100).toFixed(1) + '%');
+                }, { passive: true });
+            }
+
             // 搜索
             const searchInput = document.getElementById('searchInput');
             const mobileSearchInput = document.getElementById('mobileSearchInput');
@@ -583,3 +731,4 @@
     </script>
 </body>
 </html>
+
