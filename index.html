@@ -5,6 +5,10 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>AI 工具箱 - 智能导航</title>
+    <!-- 站点图标 LOGO -->
+    <link rel="icon" type="image/png" href="logo.png">
+    <link rel="apple-touch-icon" href="logo.png">    <meta name="theme-color" content="#eef2f7" media="(prefers-color-scheme: light)">
+    <meta name="theme-color" content="#111318" media="(prefers-color-scheme: dark)">
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- Font Awesome -->
@@ -109,6 +113,33 @@
             color: rgba(255, 255, 255, 0.4);
         }
         
+        /* 品牌 LOGO */
+        .brand-logo {
+            width: 42px;
+            height: 42px;
+            border-radius: 50%;
+            object-fit: cover;
+            background-color: #eef4ff;
+            box-shadow: 0 6px 14px rgba(59, 78, 190, 0.28), 0 0 0 2px rgba(255, 255, 255, 0.9);
+            transition: transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.35s ease;
+        }
+        .brand-logo:hover {
+            transform: translateY(-1px) scale(1.06) rotate(-4deg);
+            box-shadow: 0 10px 20px rgba(59, 78, 190, 0.4), 0 0 0 2px rgba(255, 255, 255, 1);
+        }
+        .dark-mode .brand-logo {
+            background-color: #1b2333;
+            box-shadow: 0 6px 16px rgba(0, 0, 0, 0.6), 0 0 0 2px rgba(255, 255, 255, 0.12);
+        }
+        .dark-mode .brand-logo:hover {
+            box-shadow: 0 10px 22px rgba(0, 0, 0, 0.7), 0 0 0 2px rgba(255, 255, 255, 0.22);
+        }
+        @media (max-width: 640px) {
+            .brand-logo {
+                width: 34px;
+                height: 34px;
+            }
+        }
         /* 模态框动画 */
         .modal-enter {
             opacity: 0;
@@ -126,13 +157,17 @@
     <!-- 头部导航 -->
     <header class="sticky top-0 z-50 glass-card shadow-sm">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="flex justify-between items-center h-16">
-                <div class="flex items-center gap-3">
-                    <i class="fa-solid fa-robot text-2xl text-indigo-600 dark:text-indigo-400"></i>
-                    <h1 class="text-xl font-bold tracking-tight dark:text-white">AI 工具箱</h1>
+            <div class="flex justify-between items-center h-16 gap-2">
+                <div class="flex items-center gap-2.5 sm:gap-3 min-w-0">
+                    <a href="./" class="flex items-center shrink-0" aria-label="返回 AI 工具箱首页" title="小蓝助手 · AI 工具箱">
+                        <img src="logo.png" alt="AI 工具箱 LOGO" class="brand-logo" width="42" height="42" fetchpriority="high" decoding="async"
+                             onerror="this.remove();document.getElementById('logoFallback').classList.remove('hidden')">
+                        <i id="logoFallback" class="fa-solid fa-robot text-2xl text-indigo-600 dark:text-indigo-400 hidden"></i>
+                    </a>
+                    <h1 class="text-lg sm:text-xl font-bold tracking-tight dark:text-white whitespace-nowrap">AI 工具箱</h1>
                 </div>
                 
-                <div class="flex items-center gap-4">
+                <div class="flex items-center gap-2 sm:gap-4 shrink-0">
                     <!-- 搜索框 -->
                     <div class="relative hidden md:block">
                         <input type="text" id="searchInput" placeholder="搜索工具..." 
@@ -146,8 +181,8 @@
                     </button>
                     
                     <!-- 添加按钮 -->
-                    <button onclick="openAddModal()" class="bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-2 rounded-full text-sm font-medium transition-colors shadow-lg shadow-indigo-500/30 flex items-center gap-2">
-                        <i class="fa-solid fa-plus"></i> 添加工具
+                    <button onclick="openAddModal()" class="bg-indigo-600 hover:bg-indigo-700 text-white px-3 sm:px-4 py-2 rounded-full text-sm font-medium transition-colors shadow-lg shadow-indigo-500/30 flex items-center gap-2 shrink-0" aria-label="添加工具">
+                        <i class="fa-solid fa-plus"></i><span class="hidden sm:inline">添加工具</span>
                     </button>
                 </div>
             </div>
