@@ -198,6 +198,73 @@
 
         .tool-card > * { position: relative; z-index: 1; }
 
+        /* 卡片上的分类文字标签 */
+        /* 卡片右上角：分类标签常显，悬停时左侧浮出编辑/删除 */
+        .card-corner {
+            position: absolute;
+            top: 12px;
+            right: 12px;
+            z-index: 3;
+            display: flex;
+            align-items: center;
+        }
+
+        /* 悬停浮出的编辑/删除，定位在标签左侧，不占布局宽度 */
+        .card-actions {
+            position: absolute;
+            right: 100%;
+            top: 50%;
+            transform: translateY(-50%);
+            margin-right: 8px;
+            display: flex;
+            gap: 6px;
+        }
+
+        .card-badge {
+            --badge-fg: #4f46e5;
+            --badge-bg: rgba(79, 70, 229, 0.10);
+            --badge-bd: rgba(79, 70, 229, 0.22);
+            display: inline-flex;
+            align-items: center;
+            flex-shrink: 0;
+            padding: 2px 10px;
+            border-radius: 999px;
+            font-size: 13px;
+            font-weight: 600;
+            line-height: 19px;
+            letter-spacing: 0.02em;
+            white-space: nowrap;
+            color: var(--badge-fg);
+            background: var(--badge-bg);
+            border: 1px solid var(--badge-bd);
+            transition: background 0.25s ease, color 0.25s ease, border-color 0.25s ease;
+        }
+        .badge-chat  { --badge-fg: #7c3aed; --badge-bg: rgba(124, 58, 237, 0.10); --badge-bd: rgba(124, 58, 237, 0.24); }
+        .badge-image { --badge-fg: #db2777; --badge-bg: rgba(219, 39, 119, 0.10); --badge-bd: rgba(219, 39, 119, 0.24); }
+        .badge-code  { --badge-fg: #2563eb; --badge-bg: rgba(37, 99, 235, 0.10); --badge-bd: rgba(37, 99, 235, 0.24); }
+        .badge-audio { --badge-fg: #059669; --badge-bg: rgba(5, 150, 105, 0.10); --badge-bd: rgba(5, 150, 105, 0.24); }
+        .badge-other { --badge-fg: #4b5563; --badge-bg: rgba(75, 85, 99, 0.10); --badge-bd: rgba(75, 85, 99, 0.22); }
+
+        .tool-card:hover .card-badge {
+            background: var(--badge-fg);
+            color: #fff;
+            border-color: var(--badge-fg);
+        }
+
+        /* 暗色模式下标签提亮，保持可读 */
+        .dark-mode .card-badge { color: #c7d2fe; background: rgba(129, 140, 248, 0.14); border-color: rgba(129, 140, 248, 0.28); }
+        .dark-mode .badge-chat  { color: #c4b5fd; background: rgba(167, 139, 250, 0.16); border-color: rgba(167, 139, 250, 0.3); }
+        .dark-mode .badge-image { color: #f9a8d4; background: rgba(244, 114, 182, 0.16); border-color: rgba(244, 114, 182, 0.3); }
+        .dark-mode .badge-code  { color: #93c5fd; background: rgba(96, 165, 250, 0.16); border-color: rgba(96, 165, 250, 0.3); }
+        .dark-mode .badge-audio { color: #6ee7b7; background: rgba(52, 211, 153, 0.16); border-color: rgba(52, 211, 153, 0.3); }
+        .dark-mode .badge-other { color: #d1d5db; background: rgba(156, 163, 175, 0.16); border-color: rgba(156, 163, 175, 0.3); }
+        .dark-mode .tool-card:hover .card-badge { color: #fff; }
+        .dark-mode .tool-card:hover .badge-chat  { background: #7c3aed; border-color: #7c3aed; }
+        .dark-mode .tool-card:hover .badge-image { background: #db2777; border-color: #db2777; }
+        .dark-mode .tool-card:hover .badge-code  { background: #2563eb; border-color: #2563eb; }
+        .dark-mode .tool-card:hover .badge-audio { background: #059669; border-color: #059669; }
+        .dark-mode .tool-card:hover .badge-other { background: #6b7280; border-color: #6b7280; }
+
         /* 暗色模式 */
         .dark-mode .tool-card {
             background: rgba(30, 30, 34, 0.62);
@@ -533,25 +600,30 @@
             const div = document.createElement('div');
             div.className = 'tool-card glass-card rounded-xl p-4 relative group';
             
-            // 图标映射
+            // 图标 / 颜色 / 分类标签映射
             let iconClass = 'fa-robot';
             let colorClass = 'text-indigo-500';
+            let badgeClass = 'badge-other';
+            let categoryLabel = '其他';
             switch(tool.category) {
-                case 'image': iconClass = 'fa-image'; colorClass = 'text-pink-500'; break;
-                case 'code': iconClass = 'fa-code'; colorClass = 'text-blue-500'; break;
-                case 'audio': iconClass = 'fa-music'; colorClass = 'text-green-500'; break;
-                case 'chat': iconClass = 'fa-comments'; colorClass = 'text-purple-500'; break;
+                case 'image': iconClass = 'fa-image'; colorClass = 'text-pink-500'; badgeClass = 'badge-image'; categoryLabel = '图像生成'; break;
+                case 'code': iconClass = 'fa-code'; colorClass = 'text-blue-500'; badgeClass = 'badge-code'; categoryLabel = '编程辅助'; break;
+                case 'audio': iconClass = 'fa-music'; colorClass = 'text-green-500'; badgeClass = 'badge-audio'; categoryLabel = '音频视频'; break;
+                case 'chat': iconClass = 'fa-comments'; colorClass = 'text-purple-500'; badgeClass = 'badge-chat'; categoryLabel = '对话聊天'; break;
             }
 
             div.innerHTML = `
-                <div class="flex justify-between items-start mb-3">
-                    <div class="card-icon p-2.5 rounded-lg bg-white/50 ${colorClass} dark:bg-black/20">
+                <div class="mb-3 flex">
+                    <div class="card-icon inline-flex items-center justify-center p-2.5 rounded-lg bg-white/50 ${colorClass} dark:bg-black/20">
                         <i class="fa-solid ${iconClass} text-lg"></i>
                     </div>
-                    <div class="opacity-0 group-hover:opacity-100 transition-opacity flex gap-2">
-                        <button onclick="editTool(${tool.id})" class="text-gray-400 hover:text-indigo-600 dark:hover:text-indigo-400"><i class="fa-solid fa-pen"></i></button>
-                        <button onclick="deleteTool(${tool.id})" class="text-gray-400 hover:text-red-600 dark:hover:text-red-400"><i class="fa-solid fa-trash"></i></button>
+                </div>
+                <div class="card-corner">
+                    <div class="card-actions opacity-0 group-hover:opacity-100 transition-opacity">
+                        <button onclick="editTool(${tool.id})" class="w-7 h-7 flex items-center justify-center rounded-md text-gray-400 bg-white/70 hover:text-indigo-600 hover:bg-white dark:text-gray-400 dark:bg-white/10 dark:hover:text-indigo-400" aria-label="编辑"><i class="fa-solid fa-pen text-xs"></i></button>
+                        <button onclick="deleteTool(${tool.id})" class="w-7 h-7 flex items-center justify-center rounded-md text-gray-400 bg-white/70 hover:text-red-600 hover:bg-white dark:text-gray-400 dark:bg-white/10 dark:hover:text-red-400" aria-label="删除"><i class="fa-solid fa-trash text-xs"></i></button>
                     </div>
+                    <span class="card-badge ${badgeClass}">${categoryLabel}</span>
                 </div>
                 <h3 class="card-title text-base font-bold mb-1 truncate dark:text-white">${tool.name}</h3>
                 <p class="text-sm text-gray-500 mb-3 line-clamp-2 h-9 leading-snug dark:text-gray-400">${tool.desc || '暂无描述'}</p>
