@@ -243,6 +243,7 @@
         .badge-image { --badge-fg: #db2777; --badge-bg: rgba(219, 39, 119, 0.10); --badge-bd: rgba(219, 39, 119, 0.24); }
         .badge-code  { --badge-fg: #2563eb; --badge-bg: rgba(37, 99, 235, 0.10); --badge-bd: rgba(37, 99, 235, 0.24); }
         .badge-audio { --badge-fg: #059669; --badge-bg: rgba(5, 150, 105, 0.10); --badge-bd: rgba(5, 150, 105, 0.24); }
+        .badge-common { --badge-fg: #d97706; --badge-bg: rgba(217, 119, 6, 0.10); --badge-bd: rgba(217, 119, 6, 0.24); }
         .badge-other { --badge-fg: #4b5563; --badge-bg: rgba(75, 85, 99, 0.10); --badge-bd: rgba(75, 85, 99, 0.22); }
 
         .tool-card:hover .card-badge {
@@ -257,12 +258,14 @@
         .dark-mode .badge-image { color: #f9a8d4; background: rgba(244, 114, 182, 0.16); border-color: rgba(244, 114, 182, 0.3); }
         .dark-mode .badge-code  { color: #93c5fd; background: rgba(96, 165, 250, 0.16); border-color: rgba(96, 165, 250, 0.3); }
         .dark-mode .badge-audio { color: #6ee7b7; background: rgba(52, 211, 153, 0.16); border-color: rgba(52, 211, 153, 0.3); }
+        .dark-mode .badge-common { color: #fcd34d; background: rgba(251, 191, 36, 0.16); border-color: rgba(251, 191, 36, 0.3); }
         .dark-mode .badge-other { color: #d1d5db; background: rgba(156, 163, 175, 0.16); border-color: rgba(156, 163, 175, 0.3); }
         .dark-mode .tool-card:hover .card-badge { color: #fff; }
         .dark-mode .tool-card:hover .badge-chat  { background: #7c3aed; border-color: #7c3aed; }
         .dark-mode .tool-card:hover .badge-image { background: #db2777; border-color: #db2777; }
         .dark-mode .tool-card:hover .badge-code  { background: #2563eb; border-color: #2563eb; }
         .dark-mode .tool-card:hover .badge-audio { background: #059669; border-color: #059669; }
+        .dark-mode .tool-card:hover .badge-common { background: #d97706; border-color: #d97706; }
         .dark-mode .tool-card:hover .badge-other { background: #6b7280; border-color: #6b7280; }
 
         /* 暗色模式 */
@@ -408,6 +411,7 @@
             <button class="filter-btn px-4 py-1.5 rounded-full text-sm font-medium bg-white/60 hover:bg-white text-gray-700 shadow-sm transition-all dark:bg-white/10 dark:text-gray-300 dark:hover:bg-white/20" data-category="image">图像生成</button>
             <button class="filter-btn px-4 py-1.5 rounded-full text-sm font-medium bg-white/60 hover:bg-white text-gray-700 shadow-sm transition-all dark:bg-white/10 dark:text-gray-300 dark:hover:bg-white/20" data-category="code">编程辅助</button>
             <button class="filter-btn px-4 py-1.5 rounded-full text-sm font-medium bg-white/60 hover:bg-white text-gray-700 shadow-sm transition-all dark:bg-white/10 dark:text-gray-300 dark:hover:bg-white/20" data-category="audio">音频视频</button>
+            <button class="filter-btn px-4 py-1.5 rounded-full text-sm font-medium bg-white/60 hover:bg-white text-gray-700 shadow-sm transition-all dark:bg-white/10 dark:text-gray-300 dark:hover:bg-white/20" data-category="common">常用网页</button>
         </div>
 
         <!-- 工具网格 -->
@@ -501,6 +505,7 @@
                                         <option value="image">图像生成</option>
                                         <option value="code">编程辅助</option>
                                         <option value="audio">音频视频</option>
+                                        <option value="common">常用网页</option>
                                         <option value="other">其他</option>
                                     </select>
                                 </div>
@@ -532,7 +537,10 @@
             { id: 3, name: 'GitHub Copilot', url: 'https://github.com/features/copilot', category: 'code', desc: '你的 AI 结对程序员，实时提供代码建议。' },
             { id: 4, name: 'Claude', url: 'https://claude.ai', category: 'chat', desc: 'Anthropic 开发的下一代 AI 助手，擅长长文本处理。' },
             { id: 5, name: 'Stable Diffusion', url: 'https://stability.ai', category: 'image', desc: '开源强大的文本到图像生成模型。' },
-            { id: 6, name: 'Hugging Face', url: 'https://huggingface.co', category: 'code', desc: 'AI 社区中心，提供海量模型和数据集。' }
+            { id: 6, name: 'Hugging Face', url: 'https://huggingface.co', category: 'code', desc: 'AI 社区中心，提供海量模型和数据集。' },
+            { id: 7, name: '百度', url: 'https://www.baidu.com', category: 'common', desc: '常用搜索入口，查资料、找文档都从这里开始。' },
+            { id: 8, name: '飞书', url: 'https://www.feishu.cn', category: 'common', desc: '企业协作与消息中心，文档、审批、日历都在里面。' },
+            { id: 9, name: '豆包', url: 'https://www.doubao.com', category: 'common', desc: 'AI 助手网页版，随手问一句、写点东西。' }
         ];
 
         // 状态管理
@@ -553,9 +561,19 @@
             const stored = localStorage.getItem('ai_tools_data');
             if (stored) {
                 tools = JSON.parse(stored);
+                // 旧数据只补一次「常用网页」示例，之后增删完全由用户掌握
+                if (!localStorage.getItem('ai_common_seeded')) {
+                    const seeds = defaultTools.filter(t => t.category === 'common' && !tools.some(x => x.url === t.url));
+                    if (seeds.length) {
+                        tools = tools.concat(seeds.map((t, i) => ({ ...t, id: Date.now() + i })));
+                        saveData();
+                    }
+                    localStorage.setItem('ai_common_seeded', '1');
+                }
             } else {
                 tools = [...defaultTools];
                 saveData();
+                localStorage.setItem('ai_common_seeded', '1');
             }
         }
 
@@ -567,6 +585,7 @@
             if(confirm('确定要重置所有数据吗？这将恢复默认工具列表。')) {
                 tools = [...defaultTools];
                 saveData();
+                localStorage.setItem('ai_common_seeded', '1');
                 renderTools();
                 toggleSettings();
             }
@@ -609,6 +628,7 @@
                 case 'image': iconClass = 'fa-image'; colorClass = 'text-pink-500'; badgeClass = 'badge-image'; categoryLabel = '图像生成'; break;
                 case 'code': iconClass = 'fa-code'; colorClass = 'text-blue-500'; badgeClass = 'badge-code'; categoryLabel = '编程辅助'; break;
                 case 'audio': iconClass = 'fa-music'; colorClass = 'text-green-500'; badgeClass = 'badge-audio'; categoryLabel = '音频视频'; break;
+                case 'common': iconClass = 'fa-globe'; colorClass = 'text-amber-500'; badgeClass = 'badge-common'; categoryLabel = '常用网页'; break;
                 case 'chat': iconClass = 'fa-comments'; colorClass = 'text-purple-500'; badgeClass = 'badge-chat'; categoryLabel = '对话聊天'; break;
             }
 
